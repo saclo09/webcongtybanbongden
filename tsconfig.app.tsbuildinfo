@@ -1,1 +1,0 @@
-{"root":["./src/App.tsx","./src/main.tsx","./src/types.ts","./src/cart/CartContext.tsx","./src/components/CartDrawer.tsx","./src/components/CheckoutModal.tsx","./src/components/Header.tsx","./src/components/ProductCard.tsx","./src/components/ProductGrid.tsx","./src/data/products.ts","./src/utils/format.ts"],"version":"5.9.3"}
