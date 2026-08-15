@@ -2,6 +2,7 @@ import { useCart } from "../cart/CartContext";
 import type { Product } from "../types";
 import { formatVnd } from "../utils/format";
 import { effectivePrice } from "../utils/price";
+import { productImage } from "../utils/image";
 
 interface ProductCardProps {
   product: Product;
@@ -14,12 +15,8 @@ export function ProductCard({ product }: ProductCardProps) {
 
   return (
     <article className="product-card">
-      <div className="product-thumb" aria-hidden="true">
-        {product.imageUrl ? (
-          <img src={product.imageUrl} alt={product.name} loading="lazy" />
-        ) : (
-          <span className="product-thumb-emoji">{product.emoji}</span>
-        )}
+      <div className="product-thumb">
+        <img src={productImage(product)} alt={product.name} loading="lazy" />
         {onSale && <span className="product-badge">Giảm giá</span>}
       </div>
       <div className="product-body">

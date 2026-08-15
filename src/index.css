@@ -421,11 +421,8 @@ a {
 
 .product-thumb {
   position: relative;
-  font-size: 3.4rem;
   text-align: center;
-  padding: 1.6rem 0;
-  background: linear-gradient(135deg, #fff6dd, #fdeab5);
-  min-height: 118px;
+  background: #f1f2f6;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -434,8 +431,9 @@ a {
 
 .product-thumb img {
   width: 100%;
-  height: 118px;
+  height: 200px;
   object-fit: cover;
+  display: block;
 }
 
 .product-badge {

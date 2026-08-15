@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../../api/client";
 import type { Category, Product } from "../../types";
 import { formatVnd } from "../../utils/format";
+import { productImage } from "../../utils/image";
 
 const emptyForm = {
   name: "",
@@ -143,11 +144,7 @@ export function ProductsPage() {
             {products.map((p) => (
               <tr key={p.id}>
                 <td className="cell-thumb">
-                  {p.imageUrl ? (
-                    <img src={p.imageUrl} alt="" />
-                  ) : (
-                    <span>{p.emoji}</span>
-                  )}
+                  <img src={productImage(p)} alt="" />
                 </td>
                 <td>
                   <strong>{p.name}</strong>
@@ -291,10 +288,10 @@ export function ProductsPage() {
                 />
               </label>
               <label className="col-2">
-                Ảnh (URL, tuỳ chọn)
+                Ảnh (URL, tuỳ chọn) — để trống sẽ dùng ảnh mặc định
                 <input
                   value={form.imageUrl}
-                  placeholder="https://…"
+                  placeholder="https://…  (để trống = ảnh mặc định)"
                   onChange={(e) =>
                     setForm({ ...form, imageUrl: e.target.value })
                   }
