@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from "react";
 import type { CartLine, Product } from "../types";
+import { effectivePrice } from "../utils/price";
 
 interface CartState {
   lines: CartLine[];
@@ -83,7 +84,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const value = useMemo<CartContextValue>(() => {
     const itemCount = state.lines.reduce((sum, line) => sum + line.quantity, 0);
     const subtotal = state.lines.reduce(
-      (sum, line) => sum + line.quantity * line.product.price,
+      (sum, line) => sum + line.quantity * effectivePrice(line.product),
       0,
     );
     return {

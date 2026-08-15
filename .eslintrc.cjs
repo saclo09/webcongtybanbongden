@@ -15,4 +15,16 @@ module.exports = {
       { allowConstantExport: true },
     ],
   },
+  overrides: [
+    {
+      files: ["server/**/*.js", "vite.config.ts"],
+      env: { node: true, browser: false },
+      rules: {
+        "@typescript-eslint/no-unused-vars": [
+          "warn",
+          { argsIgnorePattern: "^(req|res|next)$" },
+        ],
+      },
+    },
+  ],
 };

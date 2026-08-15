@@ -12,6 +12,9 @@ dist-ssr
 *.local
 *.tsbuildinfo
 
+# Runtime database (created on first run)
+server/data/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

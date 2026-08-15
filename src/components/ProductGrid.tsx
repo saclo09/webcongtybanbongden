@@ -1,16 +1,31 @@
 import { useMemo, useState } from "react";
-import { categories, products } from "../data/products";
+import type { Category, Product } from "../types";
 import { ProductCard } from "./ProductCard";
 
-export function ProductGrid() {
-  const [activeCategory, setActiveCategory] = useState<string>("Tất cả");
+interface ProductGridProps {
+  products: Product[];
+  categories: Category[];
+}
+
+const ALL = "Tất cả";
+
+export function ProductGrid({ products, categories }: ProductGridProps) {
+  const [activeCategory, setActiveCategory] = useState<string>(ALL);
+
+  const chips = useMemo(() => {
+    const names = categories
+      .slice()
+      .sort((a, b) => a.order - b.order)
+      .map((c) => c.name);
+    return [ALL, ...names];
+  }, [categories]);
 
   const visibleProducts = useMemo(() => {
-    if (activeCategory === "Tất cả") {
+    if (activeCategory === ALL) {
       return products;
     }
     return products.filter((product) => product.category === activeCategory);
-  }, [activeCategory]);
+  }, [activeCategory, products]);
 
   return (
     <section id="san-pham" className="section">
@@ -25,7 +40,7 @@ export function ProductGrid() {
           role="tablist"
           aria-label="Lọc theo danh mục"
         >
-          {categories.map((category) => (
+          {chips.map((category) => (
             <button
               key={category}
               type="button"
@@ -41,11 +56,15 @@ export function ProductGrid() {
           ))}
         </div>
 
-        <div className="product-grid">
-          {visibleProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        {visibleProducts.length === 0 ? (
+          <p className="empty-note">Chưa có sản phẩm trong danh mục này.</p>
+        ) : (
+          <div className="product-grid">
+            {visibleProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

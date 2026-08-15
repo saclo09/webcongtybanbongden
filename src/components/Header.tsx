@@ -1,10 +1,12 @@
 import { useCart } from "../cart/CartContext";
+import type { SiteSettings } from "../types";
 
 interface HeaderProps {
+  brand: SiteSettings["brand"];
   onOpenCart: () => void;
 }
 
-export function Header({ onOpenCart }: HeaderProps) {
+export function Header({ brand, onOpenCart }: HeaderProps) {
   const { itemCount } = useCart();
 
   return (
@@ -12,11 +14,11 @@ export function Header({ onOpenCart }: HeaderProps) {
       <div className="container header-inner">
         <a className="brand" href="#top">
           <span className="brand-mark" aria-hidden="true">
-            💡
+            {brand.logoEmoji}
           </span>
           <span className="brand-text">
-            Đèn Việt
-            <small>Bóng đèn &amp; Thiết bị chiếu sáng</small>
+            {brand.name}
+            <small>{brand.tagline}</small>
           </span>
         </a>
 

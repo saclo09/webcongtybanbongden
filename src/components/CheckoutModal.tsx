@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { useCart } from "../cart/CartContext";
+import { api } from "../api/client";
 import { formatVnd } from "../utils/format";
+import { effectivePrice } from "../utils/price";
 
 interface CheckoutModalProps {
   open: boolean;
@@ -10,23 +12,47 @@ interface CheckoutModalProps {
 export function CheckoutModal({ open, onClose }: CheckoutModalProps) {
   const { lines, subtotal, itemCount, clearCart } = useCart();
   const [placed, setPlaced] = useState(false);
-  const [orderId, setOrderId] = useState("");
+  const [orderCode, setOrderCode] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [form, setForm] = useState({
+    name: "",
+    phone: "",
+    address: "",
+    note: "",
+  });
 
   if (!open) {
     return null;
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const id = "DV" + Date.now().toString().slice(-8);
-    setOrderId(id);
-    setPlaced(true);
-    clearCart();
+    setSubmitting(true);
+    setError(null);
+    try {
+      const res = await api.placeOrder({
+        customer: form,
+        items: lines.map((l) => ({
+          productId: l.product.id,
+          quantity: l.quantity,
+        })),
+      });
+      setOrderCode(res.code);
+      setPlaced(true);
+      clearCart();
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   function handleClose() {
     setPlaced(false);
-    setOrderId("");
+    setOrderCode("");
+    setError(null);
+    setForm({ name: "", phone: "", address: "", note: "" });
     onClose();
   }
 
@@ -49,8 +75,8 @@ export function CheckoutModal({ open, onClose }: CheckoutModalProps) {
             </div>
             <h2>Đặt hàng thành công!</h2>
             <p>
-              Cảm ơn bạn đã mua sắm tại Đèn Việt. Mã đơn hàng của bạn là{" "}
-              <strong>{orderId}</strong>. Nhân viên của chúng tôi sẽ liên hệ để
+              Cảm ơn bạn đã mua sắm. Mã đơn hàng của bạn là{" "}
+              <strong>{orderCode}</strong>. Nhân viên của chúng tôi sẽ liên hệ để
               xác nhận trong thời gian sớm nhất.
             </p>
             <button
@@ -69,27 +95,46 @@ export function CheckoutModal({ open, onClose }: CheckoutModalProps) {
               <strong>{formatVnd(subtotal)}</strong>
             </p>
 
+            {error && <p className="form-error">{error}</p>}
+
             <label>
               Họ và tên
-              <input type="text" name="name" required placeholder="Nguyễn Văn A" />
+              <input
+                type="text"
+                required
+                placeholder="Nguyễn Văn A"
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+              />
             </label>
             <label>
               Số điện thoại
               <input
                 type="tel"
-                name="phone"
                 required
                 pattern="[0-9]{9,11}"
                 placeholder="0901234567"
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
               />
             </label>
             <label>
               Địa chỉ giao hàng
               <input
                 type="text"
-                name="address"
                 required
                 placeholder="123 Đường Lê Lợi, Quận 1, TP.HCM"
+                value={form.address}
+                onChange={(e) => setForm({ ...form, address: e.target.value })}
+              />
+            </label>
+            <label>
+              Ghi chú (tuỳ chọn)
+              <input
+                type="text"
+                placeholder="Giao giờ hành chính..."
+                value={form.note}
+                onChange={(e) => setForm({ ...form, note: e.target.value })}
               />
             </label>
 
@@ -99,7 +144,9 @@ export function CheckoutModal({ open, onClose }: CheckoutModalProps) {
                   <span>
                     {line.product.name} × {line.quantity}
                   </span>
-                  <span>{formatVnd(line.product.price * line.quantity)}</span>
+                  <span>
+                    {formatVnd(effectivePrice(line.product) * line.quantity)}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -108,8 +155,9 @@ export function CheckoutModal({ open, onClose }: CheckoutModalProps) {
               type="submit"
               className="btn btn-primary btn-block"
               data-testid="place-order"
+              disabled={submitting}
             >
-              Xác nhận đặt hàng
+              {submitting ? "Đang xử lý..." : "Xác nhận đặt hàng"}
             </button>
           </form>
         )}

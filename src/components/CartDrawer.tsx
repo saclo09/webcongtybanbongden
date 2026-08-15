@@ -1,5 +1,6 @@
 import { useCart } from "../cart/CartContext";
 import { formatVnd } from "../utils/format";
+import { effectivePrice } from "../utils/price";
 
 interface CartDrawerProps {
   open: boolean;
@@ -43,12 +44,16 @@ export function CartDrawer({ open, onClose, onCheckout }: CartDrawerProps) {
             {lines.map((line) => (
               <li key={line.product.id} className="cart-line">
                 <span className="cart-line-thumb" aria-hidden="true">
-                  {line.product.emoji}
+                  {line.product.imageUrl ? (
+                    <img src={line.product.imageUrl} alt="" />
+                  ) : (
+                    line.product.emoji
+                  )}
                 </span>
                 <div className="cart-line-info">
                   <span className="cart-line-name">{line.product.name}</span>
                   <span className="cart-line-price">
-                    {formatVnd(line.product.price)}
+                    {formatVnd(effectivePrice(line.product))}
                   </span>
                   <div className="qty-control">
                     <button
@@ -81,7 +86,7 @@ export function CartDrawer({ open, onClose, onCheckout }: CartDrawerProps) {
                 </div>
                 <div className="cart-line-side">
                   <span className="cart-line-total">
-                    {formatVnd(line.product.price * line.quantity)}
+                    {formatVnd(effectivePrice(line.product) * line.quantity)}
                   </span>
                   <button
                     type="button"
